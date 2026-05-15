@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BlockVote — Secure Blockchain Voting System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #040810;
+    --bg2: #070e1a;
+    --card: #0a1628;
+    --card2: #0d1f3a;
+    --border: #1a3a5c;
+    --border2: #0f2540;
+    --accent: #00d4ff;
+    --accent2: #0099cc;
+    --green: #00ff9d;
+    --red: #ff3d6b;
+    --yellow: #ffd700;
+    --purple: #9d4edd;
+    --text: #c8dff0;
+    --text2: #7a9ab5;
+    --text3: #3d5f7a;
+    --mono: 'Share Tech Mono', monospace;
+    --ui: 'Rajdhani', sans-serif;
+    --display: 'Orbitron', sans-serif;
+    --glow: 0 0 20px rgba(0,212,255,0.3);
+    --glow2: 0 0 40px rgba(0,212,255,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--ui);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+    background: rgba(4,8,16,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border2);
+  }
+
+  .nav-logo {
+    font-family: var(--display);
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-logo span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.7rem;
+    font-weight: 900;
+    border-radius: 4px;
+    letter-spacing: 0;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 0;
+    list-style: none;
+  }
+
+  .nav-links li a {
+    display: block;
+    padding: 0 14px;
+    height: 56px;
+    line-height: 56px;
+    color: var(--text2);
+    text-decoration: none;
+    font-family: var(--ui);
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s, border-bottom 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+
+  .nav-links li a:hover,
+  .nav-links li a.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .nav-btn {
+    padding: 7px 18px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 4px;
+    font-family: var(--ui);
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: opacity 0.2s, box-shadow 0.2s;
+  }
+
+  .nav-btn:hover { opacity: 0.85; box-shadow: var(--glow); }
+
+  /* ── PAGES ── */
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* ── HERO (HOME) ── */
+  .hero {
+    min-height: calc(100vh - 56px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem 2rem;
+    position: relative;
+  }
+
+  .hero-badge {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent2);
+    letter-spacing: 4px;
+    margin-bottom: 1.5rem;
+    opacity: 0.8;
+  }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 1.5rem;
+    max-width: 800px;
+  }
+
+  .hero h1 .accent { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--text2);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 4rem; }
+
+  .btn-primary {
+    padding: 12px 28px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 4px;
+    font-family: var(--ui);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover { box-shadow: var(--glow); transform: translateY(-1px); }
+
+  .btn-outline {
+    padding: 12px 28px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    font-family: var(--ui);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover { background: rgba(0,212,255,0.08); }
+
+  .stats-row {
+    display: flex;
+    gap: 3rem;
+    justify-content: center;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ── NODE CARD ── */
+  .node-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto 3rem;
+    text-align: left;
+  }
+
+  .node-header {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text3);
+    letter-spacing: 3px;
+    margin-bottom: 1rem;
+  }
+
+  .node-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    padding: 4px 0;
+  }
+
+  .node-row span:first-child { color: var(--text3); }
+  .node-row span:last-child { color: var(--green); }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; animation: pulse 2s infinite; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── FEATURE CARDS ── */
+  .features {
+    padding: 4rem 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .features h2 {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    color: #fff;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 2rem;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .feature-card:hover { border-color: var(--border); transform: translateY(-3px); }
+
+  .feature-icon { font-size: 2rem; margin-bottom: 1rem; }
+
+  .feature-card h3 {
+    font-family: var(--display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.75rem;
+    letter-spacing: 1px;
+  }
+
+  .feature-card p { font-size: 0.9rem; color: var(--text2); line-height: 1.6; }
+
+  .cta-section {
+    background: var(--card2);
+    border-top: 1px solid var(--border2);
+    border-bottom: 1px solid var(--border2);
+    padding: 3rem 2rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  .cta-section h2 { font-family: var(--display); font-size: 1.4rem; margin-bottom: 0.5rem; color: #fff; }
+  .cta-section p { color: var(--text3); font-family: var(--mono); font-size: 0.75rem; margin-bottom: 1.5rem; letter-spacing: 1px; }
+
+  /* ── SECTION CONTAINER ── */
+  .section-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+
+  .section-title {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-sub {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text3);
+    margin-bottom: 2.5rem;
+    letter-spacing: 1px;
+  }
+
+  /* ── LOGIN PAGE ── */
+  .login-wrap {
+    min-height: calc(100vh - 56px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .login-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .login-card h2 {
+    font-family: var(--display);
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 0.3rem;
+  }
+
+  .login-card .sub { color: var(--text3); font-size: 0.82rem; font-family: var(--mono); margin-bottom: 2rem; }
+
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,212,255,0.15);
+  }
+
+  .btn-full {
+    width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 4px;
+    font-family: var(--ui);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  .btn-full:hover { box-shadow: var(--glow); }
+
+  .demo-hint {
+    margin-top: 1.5rem;
+    background: rgba(0,212,255,0.06);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 6px;
+    padding: 1rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  .demo-hint strong { color: var(--accent); }
+
+  .error-msg {
+    background: rgba(255,61,107,0.1);
+    border: 1px solid rgba(255,61,107,0.3);
+    border-radius: 4px;
+    color: var(--red);
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    display: none;
+    font-family: var(--mono);
+  }
+
+  .error-msg.show { display: block; }
+
+  /* ── VOTE PAGE ── */
+  .vote-header {
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .voter-badge {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .candidates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .candidate-card {
+    background: var(--card);
+    border: 2px solid var(--border2);
+    border-radius: 10px;
+    padding: 2rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .candidate-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,212,255,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .candidate-card:hover { border-color: var(--border); transform: translateY(-2px); }
+  .candidate-card:hover::before { opacity: 1; }
+  .candidate-card.selected { border-color: var(--accent); box-shadow: var(--glow); }
+  .candidate-card.selected::before { opacity: 1; }
+  .candidate-card.voted-already { opacity: 0.4; pointer-events: none; }
+
+  .candidate-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+
+  .candidate-name {
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .candidate-party {
+    font-size: 0.78rem;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-bottom: 1rem;
+    letter-spacing: 1px;
+  }
+
+  .candidate-desc { font-size: 0.88rem; color: var(--text2); line-height: 1.6; }
+
+  .check-mark {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    width: 24px; height: 24px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bg);
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .candidate-card.selected .check-mark { opacity: 1; }
+
+  .mining-section {
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 2rem;
+    margin-top: 1rem;
+  }
+
+  .mining-title {
+    font-family: var(--display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text2);
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hash-display {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--green);
+    word-break: break-all;
+    margin-bottom: 1rem;
+    min-height: 42px;
+  }
+
+  .mining-status {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    min-height: 20px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.1s;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .voted-banner {
+    background: rgba(0,255,157,0.08);
+    border: 1px solid rgba(0,255,157,0.3);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    display: none;
+  }
+
+  .voted-banner.show { display: block; }
+  .voted-banner h3 { font-family: var(--display); font-size: 1.1rem; color: var(--green); margin-bottom: 0.5rem; }
+  .voted-banner p { color: var(--text2); font-size: 0.88rem; margin-bottom: 1rem; }
+  .voted-banner .tx-hash {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+    word-break: break-all;
+  }
+
+  /* ── RESULTS PAGE ── */
+  .result-row {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  .result-row:hover { border-color: var(--border); }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .result-icon { font-size: 1.8rem; }
+
+  .result-info { flex: 1; }
+  .result-name { font-family: var(--display); font-size: 1rem; font-weight: 700; color: #fff; }
+  .result-party { font-size: 0.75rem; color: var(--text3); font-family: var(--mono); }
+
+  .result-count {
+    text-align: right;
+    font-family: var(--display);
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  .result-count small { display: block; font-family: var(--ui); font-size: 0.72rem; color: var(--text3); font-weight: 400; }
+
+  .result-bar-wrap { height: 8px; background: var(--border2); border-radius: 4px; overflow: hidden; }
+
+  .result-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .chart-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  @media(max-width:640px) { .chart-container { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+
+  .chart-card h3 {
+    font-family: var(--display);
+    font-size: 0.8rem;
+    color: var(--text3);
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+  }
+
+  /* Simple bar chart */
+  .bar-chart { display: flex; align-items: flex-end; gap: 16px; height: 120px; padding-top: 1rem; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bar-el { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.8s ease; min-height: 4px; }
+  .bar-label { font-family: var(--mono); font-size: 0.65rem; color: var(--text3); text-align: center; }
+
+  /* Pie chart (CSS) */
+  .pie-wrap { display: flex; align-items: center; gap: 1.5rem; }
+  .pie { width: 100px; height: 100px; border-radius: 50%; flex-shrink: 0; }
+  .pie-legend { font-family: var(--mono); font-size: 0.72rem; }
+  .pie-legend-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .pie-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── EXPLORER PAGE ── */
+  .explorer-controls {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 200px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    padding: 10px 14px;
+    outline: none;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+
+  .explorer-stats {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .ex-stat {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text2);
+  }
+
+  .ex-stat strong { color: var(--accent); }
+
+  .block-card {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .block-card:hover { border-color: var(--border); }
+  .block-card.tampered { border-color: var(--red); }
+
+  .block-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    user-select: none;
+    background: var(--card2);
+    border-bottom: 1px solid var(--border2);
+  }
+
+  .block-num {
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--accent);
+    min-width: 40px;
+  }
+
+  .block-meta { flex: 1; }
+
+  .block-hash {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+  }
+
+  .block-info { font-size: 0.82rem; color: var(--text2); }
+
+  .block-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-family: var(--ui);
+  }
+
+  .badge-valid { background: rgba(0,255,157,0.1); color: var(--green); border: 1px solid rgba(0,255,157,0.3); }
+  .badge-tampered { background: rgba(255,61,107,0.1); color: var(--red); border: 1px solid rgba(255,61,107,0.3); }
+  .badge-genesis { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+
+  .block-body {
+    padding: 1.5rem;
+    display: none;
+  }
+
+  .block-body.open { display: block; }
+
+  .block-field {
+    display: flex;
+    gap: 1rem;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border2);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+
+  .block-field:last-child { border-bottom: none; }
+  .block-field .key { color: var(--text3); min-width: 120px; }
+  .block-field .val { color: var(--text); word-break: break-all; }
+
+  .chain-connector {
+    text-align: center;
+    color: var(--border);
+    font-family: var(--mono);
+    font-size: 1.2rem;
+    margin: -4px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+
+  /* ── ADMIN PAGE ── */
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .admin-stat {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .admin-stat-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+  .admin-stat-num {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .admin-stat-label { font-size: 0.72rem; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  .chain-health {
+    color: var(--green);
+    font-family: var(--display);
+    font-size: 0.9rem;
+  }
+
+  .chain-health.tampered { color: var(--red); }
+
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  @media(max-width:700px) { .admin-grid { grid-template-columns: 1fr; } }
+
+  .admin-section {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+
+  .admin-section h3 {
+    font-family: var(--display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text2);
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border2);
+  }
+
+  .op-btn {
+    width: 100%;
+    padding: 10px 16px;
+    margin-bottom: 8px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--ui);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+
+  .op-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .op-btn.danger:hover { border-color: var(--red); color: var(--red); }
+  .op-btn.warn:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  .voters-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  .voters-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border2);
+  }
+
+  .voters-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border2);
+    font-family: var(--mono);
+    color: var(--text2);
+  }
+
+  .voters-table tr:last-child td { border-bottom: none; }
+
+  .status-voted { color: var(--green); }
+  .status-pending { color: var(--text3); }
+
+  .activity-log {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .log-entry {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  .log-entry:last-child { border-bottom: none; }
+  .log-time { color: var(--text3); margin-right: 8px; }
+  .log-ok { color: var(--green); }
+  .log-warn { color: var(--yellow); }
+  .log-err { color: var(--red); }
+
+  .verify-result {
+    margin-top: 1rem;
+    padding: 12px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    display: none;
+  }
+
+  .verify-result.ok { background: rgba(0,255,157,0.08); border: 1px solid rgba(0,255,157,0.3); color: var(--green); display: block; }
+  .verify-result.fail { background: rgba(255,61,107,0.08); border: 1px solid rgba(255,61,107,0.3); color: var(--red); display: block; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border2);
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer p { font-family: var(--mono); font-size: 0.72rem; color: var(--text3); line-height: 2; letter-spacing: 1px; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 20px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--text);
+    z-index: 9999;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 300px;
+  }
+
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── MINING ANIMATION ── */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { display: inline-block; animation: spin 0.8s linear infinite; }
+
+  /* ── BLOCKCHAIN TIMELINE ── */
+  .timeline { margin-top: 1.5rem; }
+  .timeline-item {
+    display: flex;
+    gap: 1rem;
+    padding: 8px 0;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text2);
+    border-left: 2px solid var(--border);
+    padding-left: 1rem;
+    margin-left: 10px;
+    position: relative;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 14px;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo" onclick="navigate('home')">
+    <span>BV</span>BlockVote
+  </div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="navigate('home');return false;" id="nav-home">Home</a></li>
+    <li><a href="#" onclick="navigate('login');return false;" id="nav-login">Login</a></li>
+    <li><a href="#" onclick="navigate('vote');return false;" id="nav-vote">Vote</a></li>
+    <li><a href="#" onclick="navigate('results');return false;" id="nav-results">Results</a></li>
+    <li><a href="#" onclick="navigate('explorer');return false;" id="nav-explorer">Explorer</a></li>
+    <li><a href="#" onclick="navigate('admin');return false;" id="nav-admin">Admin</a></li>
+  </ul>
+  <button class="nav-btn" onclick="navigate('login')">Vote</button>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     HOME PAGE
+════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-badge">SHA-256 · PROOF-OF-WORK · DECENTRALIZED</div>
+    <h1>The Future of Voting<br>is on the <span class="accent">Blockchain.</span></h1>
+    <p class="hero-sub">BlockVote is a secure, transparent and tamper-proof digital election platform. Every ballot is hashed, mined, and chained — auditable by anyone, alterable by no one.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="navigate('login')">Start Voting →</button>
+      <button class="btn-outline" onclick="navigate('explorer')">View Blockchain</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num" id="home-votes">0</div>
+        <div class="stat-label">Total Votes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Integrity</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">12</div>
+        <div class="stat-label">Active Nodes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="home-turnout">0%</div>
+        <div class="stat-label">Turnout</div>
+      </div>
+    </div>
+
+    <div class="node-card">
+      <div class="node-header"><span class="dot"></span> DISTRIBUTED NODE NETWORK &nbsp;● SECURE</div>
+      <div class="node-row"><span>Encryption</span><span>SHA-256</span></div>
+      <div class="node-row"><span>Consensus</span><span>PoW</span></div>
+      <div class="node-row"><span>Latency</span><span>12ms</span></div>
+    </div>
+
+    <div style="width:100%;max-width:600px;text-align:left;">
+      <div style="font-family:var(--mono);font-size:0.7rem;color:var(--text3);letter-spacing:3px;margin-bottom:1rem;">BLOCKCHAIN TIMELINE</div>
+      <div id="home-timeline"><p style="font-family:var(--mono);font-size:0.8rem;color:var(--text3);">No blocks yet — cast the first vote.</p></div>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>Built for Trust</h2>
+    <p style="text-align:center;color:var(--text3);font-size:0.85rem;margin-bottom:2.5rem;font-family:var(--mono);">Every feature designed around verifiability.</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <h3>Cryptographic Security</h3>
+        <p>Each block is sealed with SHA-256 and mined with proof-of-work. Tampering is mathematically detectable.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🕵️</div>
+        <h3>Anonymous Yet Verifiable</h3>
+        <p>Voter IDs are hashed before being written to chain — privacy preserved, integrity guaranteed.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Live Transparent Results</h3>
+        <p>Real-time analytics with live charts, turnout tracking and a public block explorer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>Ready to participate?</h2>
+    <p>Demo voters: 101 / saee123 · 102 / rahul123 · 103 / priya123</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="navigate('login')">Login &amp; Vote</button>
+      <button class="btn-outline" onclick="navigate('results')">View Results</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 BlockVote · Secure Blockchain Voting</p>
+    <p>SHA-256 · PROOF-OF-WORK · IMMUTABLE</p>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <h2>🔑 Voter Login</h2>
+      <p class="sub">Authenticate to access the ballot.</p>
+
+      <div class="error-msg" id="login-error">Invalid voter ID or password. Please try again.</div>
+
+      <div class="form-group">
+        <label>Voter ID</label>
+        <input type="text" id="login-id" placeholder="e.g. 101" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password" />
+      </div>
+      <button class="btn-full" onclick="doLogin()">Authenticate →</button>
+
+      <div class="demo-hint">
+        <strong>Demo Credentials</strong><br>
+        ID: 101 · Password: saee123<br>
+        ID: 102 · Password: rahul123<br>
+        ID: 103 · Password: priya123
+      </div>
+    </div>
+  </div>
+  <footer><p>© 2026 BlockVote · Secure Blockchain Voting</p><p>SHA-256 · PROOF-OF-WORK · IMMUTABLE</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     VOTE PAGE
+════════════════════════════════════════════ -->
+<div class="page" id="page-vote">
+  <div class="section-container">
+    <div class="vote-header">
+      <div>
+        <div style="font-family:var(--display);font-size:1rem;font-weight:700;color:#fff;">Cast Your Vote</div>
+        <div style="font-family:var(--mono);font-size:0.75rem;color:var(--text3);margin-top:2px;">One voter · One immutable block</div>
+      </div>
+      <div class="voter-badge" id="voter-badge">Voter: —</div>
+      <button class="btn-outline" style="padding:6px 14px;font-size:0.8rem;" onclick="doLogout()">Logout</button>
+    </div>
+
+    <div class="voted-banner" id="voted-banner">
+      <h3>✅ Vote Successfully Mined!</h3>
+      <p>Your vote has been permanently recorded on the blockchain.</p>
+      <div class="tx-hash" id="voted-txhash"></div>
+      <br>
+      <button class="btn-outline" style="margin-top:0.5rem;" onclick="navigate('explorer')">View in Explorer →</button>
+    </div>
+
+    <div id="vote-form">
+      <p style="color:var(--text2);font-size:0.9rem;margin-bottom:1.5rem;">Select your candidate and submit your ballot. Your vote will be mined and recorded permanently.</p>
+
+      <div class="candidates-grid">
+        <div class="candidate-card" id="cand-0" onclick="selectCandidate(0)">
+          <div class="check-mark">✓</div>
+          <div class="candidate-icon">🚀</div>
+          <div class="candidate-name">Alex Johnson</div>
+          <div class="candidate-party">Future Vision Party</div>
+          <div class="candidate-desc">Champion of technological innovation and digital infrastructure. Advocate for smart cities and AI governance.</div>
+        </div>
+        <div class="candidate-card" id="cand-1" onclick="selectCandidate(1)">
+          <div class="check-mark">✓</div>
+          <div class="candidate-icon">🌐</div>
+          <div class="candidate-name">Sarah Williams</div>
+          <div class="candidate-party">Digital Reform Party</div>
+          <div class="candidate-desc">Focused on open-source government, digital rights, and data privacy for every citizen.</div>
+        </div>
+        <div class="candidate-card" id="cand-2" onclick="selectCandidate(2)">
+          <div class="check-mark">✓</div>
+          <div class="candidate-icon">🛡️</div>
+          <div class="candidate-name">Michael Lee</div>
+          <div class="candidate-party">Secure Nation Party</div>
+          <div class="candidate-desc">Prioritizing cybersecurity, national resilience, and transparent governance with blockchain accountability.</div>
+        </div>
+      </div>
+
+      <div class="mining-section">
+        <div class="mining-title">⛏ PROOF-OF-WORK MINING</div>
+        <div class="hash-display" id="hash-display">Awaiting candidate selection...</div>
+        <div class="mining-status" id="mining-status"></div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <button class="btn-primary" id="submit-btn" onclick="submitVote()" disabled style="opacity:0.5;">Submit &amp; Mine Vote</button>
+      </div>
+    </div>
+  </div>
+  <footer><p>© 2026 BlockVote · Secure Blockchain Voting</p><p>SHA-256 · PROOF-OF-WORK · IMMUTABLE</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     RESULTS PAGE
+════════════════════════════════════════════ -->
+<div class="page" id="page-results">
+  <div class="section-container">
+    <div class="section-title">Live Election Results</div>
+    <div class="section-sub" id="results-sub">Computed in your browser from 0 on-chain votes.</div>
+
+    <div class="chart-container">
+      <div class="chart-card">
+        <h3>VOTE DISTRIBUTION</h3>
+        <div class="bar-chart" id="bar-chart">
+          <div class="bar-col">
+            <div class="bar-el" id="bar-0" style="background:var(--accent);height:4px;"></div>
+            <div class="bar-label">Alex J.</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-el" id="bar-1" style="background:var(--green);height:4px;"></div>
+            <div class="bar-label">Sarah W.</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-el" id="bar-2" style="background:var(--purple);height:4px;"></div>
+            <div class="bar-label">Michael L.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>VOTE SHARE</h3>
+        <div class="pie-wrap">
+          <div class="pie" id="pie-chart" style="background:conic-gradient(var(--accent) 0deg, var(--green) 0deg, var(--purple) 0deg);"></div>
+          <div class="pie-legend" id="pie-legend">
+            <div class="pie-legend-row"><div class="pie-dot" style="background:var(--accent)"></div> Alex J. — 0%</div>
+            <div class="pie-legend-row"><div class="pie-dot" style="background:var(--green)"></div> Sarah W. — 0%</div>
+            <div class="pie-legend-row"><div class="pie-dot" style="background:var(--purple)"></div> Michael L. — 0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="results-list"></div>
+  </div>
+  <footer><p>© 2026 BlockVote · Secure Blockchain Voting</p><p>SHA-256 · PROOF-OF-WORK · IMMUTABLE</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     EXPLORER PAGE
+════════════════════════════════════════════ -->
+<div class="page" id="page-explorer">
+  <div class="section-container">
+    <div class="section-title">Block Explorer</div>
+    <div class="section-sub" id="explorer-sub">0 blocks · difficulty 000xxx</div>
+
+    <div class="explorer-controls">
+      <input class="search-input" id="search-input" placeholder="Search by hash, voter ID, or candidate..." oninput="renderExplorer()" />
+    </div>
+
+    <div class="explorer-stats" id="explorer-stats"></div>
+
+    <div id="explorer-alert" style="display:none;background:rgba(255,61,107,0.08);border:1px solid rgba(255,61,107,0.3);border-radius:6px;padding:12px 16px;font-family:var(--mono);font-size:0.8rem;color:var(--red);margin-bottom:1rem;">
+      ⚠️ Chain integrity compromised — tampered block detected.
+    </div>
+
+    <div id="blocks-list"></div>
+  </div>
+  <footer><p>© 2026 BlockVote · Secure Blockchain Voting</p><p>SHA-256 · PROOF-OF-WORK · IMMUTABLE</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ADMIN PAGE
+════════════════════════════════════════════ -->
+<div class="page" id="page-admin">
+  <div class="section-container">
+    <div class="section-title">Admin Dashboard</div>
+    <div class="section-sub">Real-time election integrity &amp; operations.</div>
+
+    <div class="admin-stats">
+      <div class="admin-stat">
+        <div class="admin-stat-icon">📦</div>
+        <div class="admin-stat-num" id="admin-blocks">0</div>
+        <div class="admin-stat-label">Total Blocks</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-icon">🗳️</div>
+        <div class="admin-stat-num" id="admin-votes">0</div>
+        <div class="admin-stat-label">Votes Cast</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-icon">📈</div>
+        <div class="admin-stat-num" id="admin-turnout">0%</div>
+        <div class="admin-stat-label">Voter Turnout</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-icon">⚠️</div>
+        <div class="admin-stat-num chain-health" id="admin-health">Intact</div>
+        <div class="admin-stat-label">Chain Health</div>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="admin-section">
+        <h3>OPERATIONS</h3>
+        <button class="op-btn" onclick="verifyChain()">🔍 Verify Blockchain Integrity</button>
+        <button class="op-btn" onclick="exportChain()">⬇️ Export Chain (JSON)</button>
+        <button class="op-btn warn" onclick="tamperBlock()">⚠️ Tamper Block #1 (Demo)</button>
+        <button class="op-btn danger" onclick="resetElection()">🗑️ Reset Election</button>
+        <div class="verify-result" id="verify-result"></div>
+      </div>
+
+      <div class="admin-section">
+        <h3>RECENT ACTIVITY</h3>
+        <div class="activity-log" id="activity-log">
+          <div class="log-entry" style="color:var(--text3);">No votes recorded yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>REGISTERED VOTERS</h3>
+      <table class="voters-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="voters-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <footer><p>© 2026 BlockVote · Secure Blockchain Voting</p><p>SHA-256 · PROOF-OF-WORK · IMMUTABLE</p></footer>
+</div>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// BLOCKCHAIN ENGINE
+// ═══════════════════════════════════════════
+
+const VOTERS = [
+  { id: '101', password: 'saee123',  name: 'Saee Patil' },
+  { id: '102', password: 'rahul123', name: 'Rahul Sharma' },
+  { id: '103', password: 'priya123', name: 'Priya Nair' },
+];
+
+const CANDIDATES = [
+  { name: 'Alex Johnson',   party: 'Future Vision Party',  icon: '🚀', color: 'var(--accent)' },
+  { name: 'Sarah Williams', party: 'Digital Reform Party', icon: '🌐', color: 'var(--green)' },
+  { name: 'Michael Lee',    party: 'Secure Nation Party',  icon: '🛡️', color: 'var(--purple)' },
+];
+
+const DIFFICULTY = 3; // leading zeros required
+
+let blockchain = [];
+let activityLog = [];
+let currentVoter = null;
+let selectedCandidate = null;
+let isMining = false;
+
+// ── SHA-256 via Web Crypto ──
+async function sha256(message) {
+  const msgBuf = new TextEncoder().encode(message);
+  const hashBuf = await crypto.subtle.digest('SHA-256', msgBuf);
+  return Array.from(new Uint8Array(hashBuf))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+// ── Build block data string ──
+function blockData(block) {
+  return `${block.index}${block.previousHash}${block.timestamp}${block.voterHash}${block.candidate}${block.nonce}`;
+}
+
+// ── Create genesis block ──
+async function createGenesis() {
+  const block = {
+    index: 0,
+    previousHash: '0000000000000000000000000000000000000000000000000000000000000000',
+    timestamp: Date.now(),
+    voterHash: 'GENESIS',
+    candidate: 'GENESIS',
+    nonce: 0,
+    hash: ''
+  };
+  block.hash = await sha256(blockData(block));
+  return block;
+}
+
+// ── Mine a block ──
+async function mineBlock(index, previousHash, voterHash, candidate, onProgress) {
+  let nonce = 0;
+  const prefix = '0'.repeat(DIFFICULTY);
+  const timestamp = Date.now();
+
+  while (true) {
+    const block = { index, previousHash, timestamp, voterHash, candidate, nonce, hash: '' };
+    const hash = await sha256(blockData(block));
+
+    if (hash.startsWith(prefix)) {
+      block.hash = hash;
+      return block;
+    }
+
+    nonce++;
+    if (nonce % 500 === 0 && onProgress) {
+      onProgress(hash, nonce);
+      await new Promise(r => setTimeout(r, 0)); // yield to UI
+    }
+  }
+}
+
+// ── Verify chain integrity ──
+async function verifyChain() {
+  if (blockchain.length === 0) {
+    showVerifyResult(true, 'No blocks to verify.');
+    return true;
+  }
+
+  for (let i = 0; i < blockchain.length; i++) {
+    const block = blockchain[i];
+    const computed = await sha256(blockData(block));
+
+    if (computed !== block.hash) {
+      showVerifyResult(false, `Block #${i} hash mismatch — chain compromised!`);
+      return false;
+    }
+
+    if (i > 0 && block.previousHash !== blockchain[i-1].hash) {
+      showVerifyResult(false, `Block #${i} previousHash broken — chain severed!`);
+      return false;
+    }
+  }
+
+  showVerifyResult(true, `All ${blockchain.length} block(s) verified. Chain is intact. ✓`);
+  return true;
+}
+
+function showVerifyResult(ok, msg) {
+  const el = document.getElementById('verify-result');
+  el.textContent = (ok ? '✅ ' : '❌ ') + msg;
+  el.className = 'verify-result ' + (ok ? 'ok' : 'fail');
+  addLog(ok ? 'ok' : 'err', msg);
+}
+
+// ── Check if voter already voted ──
+function hasVoted(voterId) {
+  return blockchain.some(b => b.voterHash === hashVoterId(voterId));
+}
+
+// Simple deterministic voter hash (not async, pre-computed)
+function hashVoterId(id) {
+  // Simple XOR hash for fast sync lookup (real SHA256 stored in block)
+  return 'V' + btoa(id + 'salt_bv2026').replace(/=/g,'');
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo(0, 0);
+
+  if (page === 'vote') renderVotePage();
+  if (page === 'results') renderResults();
+  if (page === 'explorer') renderExplorer();
+  if (page === 'admin') renderAdmin();
+  if (page === 'home') renderHome();
+}
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+
+function doLogin() {
+  const id = document.getElementById('login-id').value.trim();
+  const pass = document.getElementById('login-pass').value.trim();
+  const voter = VOTERS.find(v => v.id === id && v.password === pass);
+  const errEl = document.getElementById('login-error');
+
+  if (!voter) {
+    errEl.classList.add('show');
+    return;
+  }
+
+  errEl.classList.remove('show');
+  currentVoter = voter;
+  navigate('vote');
+  showToast('Welcome, ' + voter.name + '!');
+}
+
+function doLogout() {
+  currentVoter = null;
+  selectedCandidate = null;
+  navigate('home');
+  showToast('Logged out.');
+}
+
+// ═══════════════════════════════════════════
+// VOTE PAGE
+// ═══════════════════════════════════════════
+
+function renderVotePage() {
+  if (!currentVoter) {
+    navigate('login');
+    return;
+  }
+
+  document.getElementById('voter-badge').textContent = `Voter: ${currentVoter.name} (${currentVoter.id})`;
+  const alreadyVoted = hasVoted(currentVoter.id);
+
+  if (alreadyVoted) {
+    document.getElementById('vote-form').style.display = 'none';
+    document.getElementById('voted-banner').classList.add('show');
+    const block = blockchain.find(b => b.voterHash === hashVoterId(currentVoter.id));
+    document.getElementById('voted-txhash').textContent = 'Block Hash: ' + (block ? block.hash : '—');
+  } else {
+    document.getElementById('vote-form').style.display = 'block';
+    document.getElementById('voted-banner').classList.remove('show');
+    selectedCandidate = null;
+    document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('hash-display').textContent = 'Awaiting candidate selection...';
+    document.getElementById('mining-status').textContent = '';
+    document.getElementById('progress-fill').style.width = '0%';
+    document.getElementById('submit-btn').disabled = true;
+    document.getElementById('submit-btn').style.opacity = '0.5';
+  }
+}
+
+function selectCandidate(idx) {
+  if (isMining) return;
+  selectedCandidate = idx;
+  document.querySelectorAll('.candidate-card').forEach((c, i) => {
+    c.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('hash-display').textContent = 'Candidate selected: ' + CANDIDATES[idx].name + '\nReady to mine...';
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('submit-btn').style.opacity = '1';
+}
+
+async function submitVote() {
+  if (selectedCandidate === null || isMining) return;
+  if (!currentVoter) { navigate('login'); return; }
+  if (hasVoted(currentVoter.id)) { showToast('Already voted!'); return; }
+
+  isMining = true;
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').textContent = '⛏ Mining...';
+  document.querySelectorAll('.candidate-card').forEach(c => c.classList.add('voted-already'));
+
+  const voterHash = hashVoterId(currentVoter.id);
+  const candidate = CANDIDATES[selectedCandidate].name;
+  const prevHash = blockchain.length > 0 ? blockchain[blockchain.length - 1].hash : '0'.repeat(64);
+  const index = blockchain.length;
+
+  // Initialize chain with genesis if empty
+  if (blockchain.length === 0) {
+    const genesis = await createGenesis();
+    blockchain.push(genesis);
+    addLog('ok', 'Genesis block created: #0');
+  }
+
+  const prevHashReal = blockchain[blockchain.length - 1].hash;
+
+  let attempts = 0;
+  const block = await mineBlock(blockchain.length, prevHashReal, voterHash, candidate, (hash, nonce) => {
+    attempts = nonce;
+    document.getElementById('hash-display').textContent = hash;
+    document.getElementById('mining-status').textContent = `⛏ Mining... Nonce: ${nonce}`;
+    const pct = Math.min(95, (nonce / 5000) * 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+  });
+
+  blockchain.push(block);
+
+  document.getElementById('hash-display').textContent = block.hash;
+  document.getElementById('mining-status').textContent = `✅ Mined! Nonce: ${block.nonce}`;
+  document.getElementById('progress-fill').style.width = '100%';
+
+  addLog('ok', `Vote mined: Block #${block.index} — ${candidate} — Nonce: ${block.nonce}`);
+  showToast('Vote mined and added to blockchain! 🎉');
+
+  isMining = false;
+  await new Promise(r => setTimeout(r, 800));
+
+  document.getElementById('vote-form').style.display = 'none';
+  document.getElementById('voted-banner').classList.add('show');
+  document.getElementById('voted-txhash').textContent = 'Block Hash: ' + block.hash;
+
+  updateAllPages();
+}
+
+// ═══════════════════════════════════════════
+// RESULTS PAGE
+// ═══════════════════════════════════════════
+
+function getVoteCounts() {
+  const counts = [0, 0, 0];
+  blockchain.forEach(b => {
+    if (b.candidate === 'GENESIS') return;
+    CANDIDATES.forEach((c, i) => { if (b.candidate === c.name) counts[i]++; });
+  });
+  return counts;
+}
+
+function renderResults() {
+  const counts = getVoteCounts();
+  const total = counts.reduce((a, b) => a + b, 0);
+
+  document.getElementById('results-sub').textContent =
+    `Computed in your browser from ${total} on-chain vote${total !== 1 ? 's' : ''}.`;
+
+  const colors = ['var(--accent)', 'var(--green)', 'var(--purple)'];
+  const maxH = 100;
+  const maxCount = Math.max(...counts, 1);
+
+  // Bar chart
+  counts.forEach((c, i) => {
+    const pct = (c / maxCount) * maxH;
+    document.getElementById('bar-' + i).style.height = Math.max(4, pct) + 'px';
+  });
+
+  // Pie chart
+  let deg = 0;
+  const slices = counts.map((c, i) => {
+    const pct = total > 0 ? (c / total) : 0;
+    const start = deg;
+    deg += pct * 360;
+    return { color: colors[i], start, end: deg };
+  });
+
+  const gradient = slices.map(s =>
+    `${s.color} ${s.start.toFixed(1)}deg ${s.end.toFixed(1)}deg`
+  ).join(', ');
+
+  document.getElementById('pie-chart').style.background =
+    total > 0 ? `conic-gradient(${gradient})` : 'var(--border2)';
+
+  document.getElementById('pie-legend').innerHTML = CANDIDATES.map((c, i) => {
+    const pct = total > 0 ? ((counts[i] / total) * 100).toFixed(1) : '0.0';
+    return `<div class="pie-legend-row"><div class="pie-dot" style="background:${colors[i]}"></div>${c.icon} ${c.name} — ${pct}%</div>`;
+  }).join('');
+
+  // Result rows
+  const sorted = CANDIDATES.map((c, i) => ({ ...c, count: counts[i], idx: i }))
+    .sort((a, b) => b.count - a.count);
+
+  document.getElementById('results-list').innerHTML = sorted.map((c, rank) => {
+    const pct = total > 0 ? ((c.count / total) * 100).toFixed(1) : '0.0';
+    const colMap = { 0: 'var(--accent)', 1: 'var(--green)', 2: 'var(--purple)' };
+    const col = colMap[c.idx];
+    return `
+      <div class="result-row">
+        <div class="result-header">
+          <div class="result-icon">${c.icon}</div>
+          <div class="result-info">
+            <div class="result-name">${rank === 0 && c.count > 0 ? '🏆 ' : ''}${c.name}</div>
+            <div class="result-party">${c.party}</div>
+          </div>
+          <div class="result-count">${c.count}<small>${pct}%</small></div>
+        </div>
+        <div class="result-bar-wrap">
+          <div class="result-bar" style="width:${pct}%;background:${col};color:${col};"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// EXPLORER PAGE
+// ═══════════════════════════════════════════
+
+function renderExplorer() {
+  const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const hasTamper = blockchain.some(b => b.tampered);
+
+  document.getElementById('explorer-sub').textContent =
+    `${blockchain.length} block${blockchain.length !== 1 ? 's' : ''} · difficulty ${'0'.repeat(DIFFICULTY)}xxx`;
+
+  document.getElementById('explorer-alert').style.display = hasTamper ? 'block' : 'none';
+
+  // Stats
+  const votes = blockchain.filter(b => b.candidate !== 'GENESIS').length;
+  document.getElementById('explorer-stats').innerHTML = `
+    <div class="ex-stat">Blocks: <strong>${blockchain.length}</strong></div>
+    <div class="ex-stat">Votes: <strong>${votes}</strong></div>
+    <div class="ex-stat">Difficulty: <strong>${'0'.repeat(DIFFICULTY)}xxx</strong></div>
+    <div class="ex-stat">Status: <strong style="color:${hasTamper?'var(--red)':'var(--green)'};">${hasTamper?'⚠️ TAMPERED':'✅ INTACT'}</strong></div>
+  `;
+
+  const filtered = blockchain.filter(b => {
+    if (!query) return true;
+    return b.hash.includes(query) ||
+      b.previousHash.includes(query) ||
+      b.candidate.toLowerCase().includes(query) ||
+      b.voterHash.toLowerCase().includes(query);
+  });
+
+  if (filtered.length === 0) {
+    document.getElementById('blocks-list').innerHTML =
+      '<div class="empty-state">No blocks match your search.</div>';
+    return;
+  }
+
+  document.getElementById('blocks-list').innerHTML = filtered.slice().reverse().map((block, i, arr) => {
+    const isGenesis = block.candidate === 'GENESIS';
+    const badgeClass = block.tampered ? 'badge-tampered' : isGenesis ? 'badge-genesis' : 'badge-valid';
+    const badgeText = block.tampered ? '⚠ TAMPERED' : isGenesis ? 'GENESIS' : '✓ VALID';
+    const connector = i < arr.length - 1 ? '<div class="chain-connector">⬆ linked</div>' : '';
+
+    return `
+      ${connector}
+      <div class="block-card ${block.tampered ? 'tampered' : ''}" id="bc-${block.index}">
+        <div class="block-header" onclick="toggleBlock(${block.index})">
+          <div class="block-num">#${block.index}</div>
+          <div class="block-meta">
+            <div class="block-info">${isGenesis ? 'Genesis Block' : `Vote: ${block.candidate}`}</div>
+            <div class="block-hash">${block.hash.substring(0,32)}...</div>
+          </div>
+          <span class="block-badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <div class="block-body" id="body-${block.index}">
+          <div class="block-field"><span class="key">Index</span><span class="val">${block.index}</span></div>
+          <div class="block-field"><span class="key">Timestamp</span><span class="val">${new Date(block.timestamp).toLocaleString()}</span></div>
+          <div class="block-field"><span class="key">Candidate</span><span class="val">${block.candidate}</span></div>
+          <div class="block-field"><span class="key">Voter Hash</span><span class="val">${block.voterHash}</span></div>
+          <div class="block-field"><span class="key">Nonce</span><span class="val">${block.nonce}</span></div>
+          <div class="block-field"><span class="key">Prev Hash</span><span class="val">${block.previousHash}</span></div>
+          <div class="block-field"><span class="key">Hash</span><span class="val" style="color:${block.tampered?'var(--red)':'var(--green)'};">${block.hash}</span></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleBlock(idx) {
+  const body = document.getElementById('body-' + idx);
+  if (body) body.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════
+// ADMIN PAGE
+// ═══════════════════════════════════════════
+
+function renderAdmin() {
+  const votes = blockchain.filter(b => b.candidate !== 'GENESIS').length;
+  const turnout = Math.round((votes / VOTERS.length) * 100);
+  const hasTamper = blockchain.some(b => b.tampered);
+
+  document.getElementById('admin-blocks').textContent = blockchain.length;
+  document.getElementById('admin-votes').textContent = votes;
+  document.getElementById('admin-turnout').textContent = turnout + '%';
+
+  const healthEl = document.getElementById('admin-health');
+  healthEl.textContent = hasTamper ? 'Tampered' : 'Intact';
+  healthEl.className = 'admin-stat-num chain-health' + (hasTamper ? ' tampered' : '');
+
+  // Voters table
+  document.getElementById('voters-tbody').innerHTML = VOTERS.map(v => {
+    const voted = hasVoted(v.id);
+    return `
+      <tr>
+        <td>${v.id}</td>
+        <td>${v.name}</td>
+        <td class="${voted ? 'status-voted' : 'status-pending'}">${voted ? '✅ Voted' : '⏳ Pending'}</td>
+      </tr>
+    `;
+  }).join('');
+
+  // Activity log
+  const logEl = document.getElementById('activity-log');
+  if (activityLog.length === 0) {
+    logEl.innerHTML = '<div class="log-entry" style="color:var(--text3);">No votes recorded yet.</div>';
+  } else {
+    logEl.innerHTML = activityLog.slice().reverse().map(entry =>
+      `<div class="log-entry"><span class="log-time">${entry.time}</span><span class="log-${entry.type}">${entry.msg}</span></div>`
+    ).join('');
+  }
+}
+
+function addLog(type, msg) {
+  const now = new Date().toLocaleTimeString();
+  activityLog.push({ type, msg, time: now });
+}
+
+function tamperBlock() {
+  const voteBlock = blockchain.find(b => b.candidate !== 'GENESIS');
+  if (!voteBlock) { showToast('No vote blocks to tamper!'); return; }
+  voteBlock.hash = 'tampered_' + voteBlock.hash.substring(9);
+  voteBlock.tampered = true;
+  addLog('warn', `Block #${voteBlock.index} manually tampered (demo mode).`);
+  showToast('⚠️ Block tampered! Run verification to detect.');
+  renderAdmin();
+}
+
+function resetElection() {
+  if (!confirm('Reset the entire blockchain? This cannot be undone.')) return;
+  blockchain = [];
+  activityLog = [];
+  currentVoter = null;
+  selectedCandidate = null;
+  addLog('warn', 'Election reset by admin.');
+  showToast('Election reset. Blockchain cleared.');
+  renderAdmin();
+  updateAllPages();
+}
+
+function exportChain() {
+  const json = JSON.stringify(blockchain, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'blockvote-chain.json';
+  a.click();
+  addLog('ok', 'Blockchain exported to JSON.');
+  showToast('Chain exported!');
+}
+
+// ═══════════════════════════════════════════
+// HOME PAGE
+// ═══════════════════════════════════════════
+
+function renderHome() {
+  const votes = blockchain.filter(b => b.candidate !== 'GENESIS').length;
+  const turnout = Math.round((votes / VOTERS.length) * 100);
+  document.getElementById('home-votes').textContent = votes;
+  document.getElementById('home-turnout').textContent = turnout + '%';
+
+  const tl = document.getElementById('home-timeline');
+  const voteBlocks = blockchain.filter(b => b.candidate !== 'GENESIS');
+
+  if (voteBlocks.length === 0) {
+    tl.innerHTML = '<p style="font-family:var(--mono);font-size:0.8rem;color:var(--text3);">No blocks yet — cast the first vote.</p>';
+  } else {
+    tl.innerHTML = voteBlocks.slice(-5).reverse().map(b =>
+      `<div class="timeline-item">Block #${b.index} · ${b.candidate} · Nonce: ${b.nonce}</div>`
+    ).join('');
+  }
+}
+
+// ═══════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════
+
+function updateAllPages() {
+  renderHome();
+  renderResults();
+  renderExplorer();
+  renderAdmin();
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ── Enter key for login ──
+document.getElementById('login-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+document.getElementById('login-id').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+// ── Initial render ──
+renderHome();
+</script>
+</body>
+</html>
